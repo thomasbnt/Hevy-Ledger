@@ -6,7 +6,6 @@
 ![Hevy API](https://img.shields.io/badge/Hevy-API%20v1-E5322D)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)
-![Local only](https://img.shields.io/badge/deployment-local%20only-555)
 
 A local [Hevy](https://www.hevyapp.com/) dashboard built with Astro: strength trend, volume, records and body weight, read from the public Hevy API.
 
