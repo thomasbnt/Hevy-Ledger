@@ -1,0 +1,21 @@
+services:
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "127.0.0.1:${HEVY_LEDGER_PORT:-4322}:4321"   # local only, dedicated host port (dev server keeps 4321)
+    volumes:
+      - ./dashboard/data:/app/data
+    environment:
+      HEVY_DB: /app/data/hevy.db
+    restart: unless-stopped
+
+  sync:
+    build: ./dashboard
+    env_file: ./.env   # HEVY_API_KEY, read at run time only
+    volumes:
+      - ./dashboard/data:/app/data
+    environment:
+      HEVY_DB: /app/data/hevy.db
+    # incremental, read-only sync every 3 hours
+    command: ["sh", "-c", "while true; do node --no-warnings sync.mjs; sleep 10800; done"]
+    restart: unless-stopped
