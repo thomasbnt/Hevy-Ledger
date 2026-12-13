@@ -36,15 +36,16 @@ const DAYS = [
   ['Pull', ['row', 'pulldown', 'curl']],
   ['Legs', ['squat', 'row']],
 ];
-const end = new Date('2026-12-10T18:00:00Z');
-const start = new Date(end); start.setUTCDate(start.getUTCDate() - 26 * 7);
+// 26 full weeks starting on a Monday, so no week is partial
+const start = new Date('2026-06-08T17:30:00Z');
+const end = new Date('2026-12-05T18:00:00Z');
 const w = db.prepare('INSERT INTO workouts VALUES (?,?,?,?,?,?)');
 const s = db.prepare('INSERT INTO sets VALUES (?,?,?,?,?,?,?,NULL,NULL,NULL,NULL)');
 const b = db.prepare('INSERT INTO body VALUES (?,?,NULL,NULL,NULL)');
 let n = 0;
 for (let week = 0; week < 26; week++) {
   [0, 2, 4].forEach((dow, di) => {
-    if (rnd() < 0.12) return; // missed session
+    rnd(); // keeps the sequence stable; no missed session in the demo
     const d = new Date(start); d.setUTCDate(d.getUTCDate() + week * 7 + dow);
     const [title, ids] = DAYS[di];
     const id = `demo-${n++}`;
