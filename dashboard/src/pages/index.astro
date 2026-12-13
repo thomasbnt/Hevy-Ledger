@@ -70,7 +70,22 @@ const prs = d.exercises.map((e) => ({ title: e.title, sets: e.sets, maxW: e.maxW
 const colors = { chest: 'var(--s1)', back: 'var(--s2)', biceps: 'var(--s3)', triceps: 'var(--s4)', abdominals: 'var(--s5)', other: 'var(--s0)' };
 
 const med = d.median;
-const verdict = med === null ? { k: 'flat', t: 'Not enough data', i: '■' } : med > d.DEAD ? { k: 'up', t: 'Improving', i: '▲' } : med < -d.DEAD ? { k: 'down', t: 'Declining', i: '▼' } : { k: 'flat', t: 'Stable', i: '■' };
+const ICONS = {
+  up: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  down: '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>',
+  flat: '<path d="M5 12h14"/>',
+  nodata: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  updown: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
+  activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+  bars: '<line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/>',
+  zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-1.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98 1.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  scale: '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+};
+const ico = (n) => `<svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const verdict = med === null ? { k: 'flat', t: 'Not enough data', i: 'nodata' } : med > d.DEAD ? { k: 'up', t: 'Improving', i: 'up' } : med < -d.DEAD ? { k: 'down', t: 'Declining', i: 'down' } : { k: 'flat', t: 'Stable', i: 'flat' };
 const sign = (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + nf1.format(Math.abs(v));
 const maxAbs = Math.max(10, ...d.trends.map((t) => Math.abs(t.pct)));
 const vt = d.volTrend;
@@ -152,7 +167,7 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
       main { padding:78px 14px 72px; }
       .card { padding:20px 18px; border-radius:22px; margin:14px 0; } .hero { padding:22px 18px; }
       .hero-grid { gap:26px; }
-      nav { position:fixed; top:10px; left:10px; right:10px; width:auto; margin:0; padding:8px 8px 8px 18px; justify-content:space-between; overflow:visible; backdrop-filter:none; background:var(--card); }
+      nav { position:fixed; z-index:31; top:10px; left:10px; right:10px; width:auto; margin:0; padding:8px 8px 8px 18px; justify-content:space-between; overflow:visible; backdrop-filter:none; background:var(--card); }
       nav b { padding:0; font-size:14px; }
       .burger { display:inline-flex; flex-direction:column; justify-content:center; gap:5px; width:42px; height:42px; padding:0 11px; border-radius:50%; background:var(--inset); cursor:pointer; color:var(--text); z-index:32; transition:background .2s; }
       .burger:hover { background:var(--inset2); }
@@ -175,7 +190,9 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
     @media (max-width:420px) { .big { font-size:clamp(56px,20vw,84px); } .facts { grid-template-columns:1fr 1fr 1fr; } h2 { font-size:17px; } }
     @media (prefers-reduced-motion:reduce) { .links, .links a, .burger i, .scrim { transition:none !important; } }
     .foot { color:var(--faint); font-size:12px; text-align:center; margin:36px 0 0; }
-    .card { background:var(--card); border-radius:26px; padding:28px; margin:18px 0; box-shadow:var(--shadow); position:relative; scroll-margin-top:84px; }
+    .card { background:var(--card); border-radius:26px; padding:28px; margin:18px 0; box-shadow:var(--shadow); position:relative; scroll-margin-top:112px; }
+    :global(.ico) { flex:none; vertical-align:-.14em; margin-right:.5em; opacity:.9; }
+    h2 :global(.ico) { color:var(--accent); }
     h2 { font-size:19px; margin:0 0 4px; font-weight:680; letter-spacing:-.015em; }
     p.sub { margin:0 0 18px; color:var(--muted); font-size:13px; max-width:78ch; }
 
@@ -183,13 +200,16 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
     .hero-grid { display:grid; grid-template-columns:minmax(320px,430px) 1fr; gap:34px; align-items:start; }
     @media (max-width:900px) { .hero-grid { grid-template-columns:1fr; } }
     .vrow { display:flex; flex-wrap:nowrap; align-items:stretch; gap:8px; }
-    @media (max-width:560px) { .vrow { flex-wrap:wrap; } }
     .seg { display:flex; align-items:stretch; height:38px; box-sizing:border-box; width:fit-content; max-width:100%; gap:2px; padding:3px; border-radius:999px; background:color-mix(in srgb, var(--text) 7%, transparent); }
     .seg a { display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:72px; padding:0; border-radius:999px; font-size:12px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap; transition:background .2s, color .2s; }
+    .seg .sh { display:none; }
+    .seg { min-width:0; flex:1 1 auto; max-width:300px; }
+    .verdict { flex:none; white-space:nowrap; }
     .seg a:hover { color:var(--text); }
     .seg a[aria-current] { background:var(--accent); color:#fff; }
     .seg a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
     .verdict { display:inline-flex; align-items:center; gap:8px; height:38px; box-sizing:border-box; padding:0 16px; border-radius:999px; font-size:13px; font-weight:700; }
+    @media (max-width:560px) { .seg a { width:auto; flex:1 1 0; min-width:0; padding:0 8px; } .seg .lg { display:none; } .seg .sh { display:inline; } .verdict { padding:0 12px; font-size:12px; } }
     .verdict.up { color:var(--up); background:color-mix(in srgb, var(--up) 15%, transparent); }
     .verdict.down { color:var(--down); background:color-mix(in srgb, var(--down) 15%, transparent); }
     .verdict.flat { color:var(--flat); background:color-mix(in srgb, var(--flat) 15%, transparent); }
@@ -295,10 +315,10 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
     <div class="hero-grid">
       <div>
         <div class="vrow">
-        <nav class="seg" aria-label="Summary period">
-          {PERIODS.map(([k, label]) => <a href={k === 'all' ? '?#bilan' : `?p=${k}#bilan`} aria-current={k === period ? 'true' : undefined}>{label}</a>)}
-        </nav>
-        <span class={`verdict ${verdict.k}`}><span aria-hidden="true">{verdict.i}</span>{verdict.t}</span>
+        <div class="seg" role="group" aria-label="Summary period">
+          {PERIODS.map(([k, label]) => <a href={`?p=${k}#bilan`} aria-current={k === period ? 'true' : undefined} aria-label={label}><span class="lg">{label}</span><span class="sh" aria-hidden="true">{k === 'all' ? 'All' : k}</span></a>)}
+        </div>
+        <span class={`verdict ${verdict.k}`}><Fragment set:html={ico(verdict.i)} />{verdict.t}</span>
         </div>
         <div class={`big ${verdict.k}`} data-count={med === null ? '' : med.toFixed(1)} data-sign="1">{med === null ? '-' : sign(med)}<small> %</small></div>
         <p class="lead"><span class="def" tabindex="0" data-tip={dtip('Median')}>Median</span> change in <span class="def" tabindex="0" data-tip={dtip('Estimated 1RM')}>estimated 1RM</span> {d.since ? `between your first and last sessions since ${fmtDay(d.since)}` : 'between your first sessions and the most recent ones'}, across {d.trends.length} exercise{d.trends.length > 1 ? 's' : ''}.{d.since && d.trends.length === 0 ? ' No exercise with 2 or more sessions in this period: no trend can be computed.' : d.since && d.trends.length < 3 ? ' Few comparable exercises: the trend is unreliable.' : ''}</p>
@@ -310,7 +330,7 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
         </div>
       </div>
       <div>
-        <h2><span class="def" tabindex="0" data-tip={dtip('Strength index')}>Overall strength curve</span></h2>
+        <h2><Fragment set:html={ico('up')} /><span class="def" tabindex="0" data-tip={dtip('Strength index')}>Overall strength curve</span></h2>
         <p class="sub">100 = starting level of each exercise. Each point is the median of the month.</p>
         <div class="scroll" id="gchart"><svg viewBox={`0 0 ${GW} ${GH}`} width={GW} role="img" aria-label="Overall strength index by month">
           <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45" /><stop offset="1" stop-color="var(--accent)" stop-opacity="0" /></linearGradient></defs>
@@ -322,7 +342,7 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
           {gpts.map((p, i) => <circle class="pop" style={`--d:${0.9 + i * 0.07}s`} cx={p.x} cy={p.y} r="4.5" fill="var(--accent)" stroke="var(--card)" stroke-width="2.5" data-tip={p.tip}></circle>)}
           {ix.length > 0 && <g><text x={gpts[0].x} y={GH - 6}>{monthLabel(ix[0].month)}</text><text x={gpts.at(-1).x} y={GH - 6} text-anchor="end">{monthLabel(ix.at(-1).month)}</text></g>}
         </svg></div>
-        <h2 style="margin-top:26px">Change by exercise</h2>
+        <h2 style="margin-top:26px"><Fragment set:html={ico('updown')} />Change by exercise</h2>
         <p class="sub">From biggest gain to biggest drop. Hover a row for details.</p>
         <div class="trows fold" data-collapsed data-keep="5">
         {d.trends.map((t, i) => <div class={`trow${i >= 5 ? ' extra' : ''}`} style={`--w:${t.state === 'flat' ? 6 : Math.min(50, (Math.abs(t.pct) / maxAbs) * 50)}${t.state === 'flat' ? 'px' : '%'};--d:${0.15 + i * 0.06}s`} data-tip={`${t.title} | ${fmtDay(t.start)} to ${fmtDay(t.end)} | ${nf1.format(t.from)} kg to ${nf1.format(t.to)} kg (est. 1RM) | ${t.sessions} sessions`}><span class="name">{t.title}</span><span class="track"><span class="mid"></span><span class={`fill ${t.state}`}></span></span><span class={`pct ${t.state}`}>{t.state === 'up' ? '▲' : t.state === 'down' ? '▼' : '■'} {sign(t.pct)} %</span></div>)}
@@ -334,7 +354,7 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
   </section>
 
   <section class="card reveal" id="chiffres">
-    <h2>Key figures</h2>
+    <h2><Fragment set:html={ico('target')} />Key figures</h2>
     <p class="sub">{d.since ? `Since ${fmtDay(d.since)}.` : 'Over your whole history.'}</p>
     <div class="facts kpis">
       <div class="fact"><b>{st.sessions}</b><span>sessions ({nf1.format(st.perWeek)} per week)</span></div>
@@ -345,7 +365,7 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
       {st.prsBeaten && <div class="fact up"><b>{st.prsBeaten.length}</b><span title={st.prsBeaten.join(', ')}>1RM records beaten in the period</span></div>}
       {st.rel && <div class="fact wide"><b>{nf1.format(st.rel.ratio)} x</b><span>relative strength: best estimated bench press 1RM ({nf.format(st.rel.e1rm)} kg) divided by your weight on {fmtDay(st.rel.date)} ({nf1.format(st.rel.kg)} kg)</span></div>}
     </div>
-    <h2 style="margin-top:26px">Current form</h2>
+    <h2 style="margin-top:26px"><Fragment set:html={ico('activity')} />Current form</h2>
     <p class="sub">Latest session of each exercise compared with your best estimated 1RM. 0 % means you are at your record.</p>
     <div class="trows fold" data-collapsed data-keep="5">
       {st.form.map((f, i) => <div class={`trow${i >= 5 ? ' extra' : ''}`} style={`--w:${f.pct > -0.5 ? '6px' : Math.min(50, Math.abs(f.pct) / 40 * 50) + '%'};--d:${0.15 + i * 0.06}s`} data-tip={`${f.title} | last session on ${fmtDay(f.day)} | ${nf1.format(f.last)} kg vs record ${nf1.format(f.best)} kg`}><span class="name">{f.title}</span><span class="track"><span class="mid"></span><span class={`fill ${f.pct > -0.5 ? 'flat' : 'down'}`}></span></span><span class={`pct ${f.pct > -0.5 ? 'flat' : 'down'}`}>{f.pct > -0.5 ? '■ record' : '▼ ' + nf1.format(Math.abs(f.pct)) + ' %'}</span></div>)}
@@ -354,7 +374,7 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
   </section>
 
   <section class="card reveal" id="volume">
-    <h2><span class="def" tabindex="0" data-tip={dtip('Volume')}>Volume</span> per week by muscle group</h2>
+    <h2><Fragment set:html={ico('bars')} /><span class="def" tabindex="0" data-tip={dtip('Volume')}>Volume</span> per week by muscle group</h2>
     <p class="sub">Weight x reps (kg), warmups excluded. Group = primary muscle of the exercise in Hevy. Back = lats + upper back. Assisted pull-ups and cardio excluded.</p>
     <div class="legend">{GROUPS.map(([k, label]) => <span><i style={`background:${colors[k]}`}></i>{label}</span>)}</div>
     <div class="scroll"><svg viewBox={`0 0 ${VW} ${VH}`} width={VW} role="img" aria-label="Weekly volume by muscle group">
@@ -369,7 +389,7 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
   </section>
 
   <section class="card reveal" id="force">
-    <h2><span class="def" tabindex="0" data-tip={dtip('Estimated 1RM')}>Estimated 1RM</span>: your 6 most performed exercises</h2>
+    <h2><Fragment set:html={ico('zap')} /><span class="def" tabindex="0" data-tip={dtip('Estimated 1RM')}>Estimated 1RM</span>: your 6 most performed exercises</h2>
     <p class="sub">One point per session (best set of the day). The slope shows the trend.</p>
     <div class="multi fold" data-collapsed data-keep="3">
       {top.map((e, n) => { const m = mini(e); const tr = d.trends.find((t) => t.title === e.title); return (
@@ -387,7 +407,7 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
   </section>
 
   <section class="card reveal" id="records">
-    <h2>Personal records</h2>
+    <h2><Fragment set:html={ico('trophy')} />Personal records</h2>
     <p class="sub">Max load and best estimated 1RM per exercise (warmups excluded).</p>
     <div class="scroll"><table><thead><tr><th>Exercise</th><th class="n"><span class="def" tabindex="0" data-tip={dtip('Set')}>Sets</span></th><th><span class="def" tabindex="0" data-tip={dtip('Max load / record (PR)')}>Max load</span></th><th>Date</th><th class="n">Best <span class="def" tabindex="0" data-tip={dtip('Estimated 1RM')}>est. 1RM</span></th><th>Date</th></tr></thead>
     <tbody class="fold" data-collapsed data-keep="5">{prs.map((p, i) => <tr class={i >= 5 ? 'extra' : ''}><td>{p.title}</td><td class="n">{p.sets}</td><td>{nf1.format(p.maxW.w)} kg × {p.maxW.reps}</td><td>{fmtDay(p.maxW.day)}</td><td class="n">{nf1.format(p.maxE.e1rm)} kg</td><td>{fmtDay(p.maxE.day)}</td></tr>)}</tbody></table></div>
@@ -395,7 +415,7 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
   </section>
 
   <section class="card reveal" id="poids">
-    <h2>Body weight and loads</h2>
+    <h2><Fragment set:html={ico('scale')} />Body weight and loads</h2>
     <p class="sub">Two separate charts over the same period, no dual axis. Weight comes from /v1/body_measurements: only {d.body.length} measurement{d.body.length > 1 ? 's' : ''}. Log more weigh-ins in Hevy to get a curve.</p>
     <div class="scroll"><svg viewBox={`0 0 ${SW * 3} ${BH}`} width={SW * 3} role="img" aria-label="Body weight">
       <text x="0" y="12">Weight (kg)</text>
@@ -408,14 +428,14 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
     </svg></div>
   </section>
   <section class="card reveal" id="lexique">
-    <h2>Glossary</h2>
+    <h2><Fragment set:html={ico('book')} />Glossary</h2>
     <p class="sub">The terms used in this dashboard.</p>
     <dl class="lex fold" data-collapsed data-keep="6">
       {GLOSSARY.map(([t, def], i) => <div class={i >= 6 ? 'extra' : ''}><dt>{t}</dt><dd>{def}</dd></div>)}
     </dl>
     <button class="more" data-fold type="button" data-more={`Show ${GLOSSARY.length - 6} more terms`} data-less="Show less"><span>Show {GLOSSARY.length - 6} more terms</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
   </section>
-  <footer class="foot">Last sync: {d.last ? new Date(d.last).toLocaleString('en-US', {}) : 'never'} | {sessionsTotal} sessions | {d.nSets} sets</footer>
+  <footer class="foot">Last sync: {d.last ? new Date(d.last).toLocaleString('en-US', {}) : 'never'} | {sessionsTotal} sessions | {d.nSets} sets | Open source (MIT): <a href="https://github.com/thomasbnt/Hevy-Ledger" target="_blank" rel="noopener noreferrer">github.com/thomasbnt/Hevy-Ledger</a></footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <script is:inline>
@@ -444,14 +464,21 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
     tip.style.left = Math.min(r.left, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (r.bottom + 8) + 'px';
   });
   document.addEventListener('focusout', (e) => { if (e.target.closest?.('.def')) tip.classList.remove('on'); });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nav = document.getElementById('nav'), burger = nav.querySelector('.burger');
   function menu(open) { nav.classList.toggle('open', open); document.body.classList.toggle('menu-open', open); burger.setAttribute('aria-expanded', String(open)); }
   burger.addEventListener('click', () => menu(!nav.classList.contains('open')));
   document.getElementById('scrim').addEventListener('click', () => menu(false));
-  nav.querySelectorAll('.links a').forEach((a) => a.addEventListener('click', () => menu(false)));
+  nav.querySelectorAll('.links a').forEach((a) => a.addEventListener('click', (e) => {
+    const t = document.querySelector(a.getAttribute('href'));
+    menu(false);
+    if (!t) return;
+    e.preventDefault();
+    t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(null, '', a.getAttribute('href'));
+  }));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
   addEventListener('resize', () => { if (innerWidth > 820) menu(false); });
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fr = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
   function count(el) {
     const raw = el.dataset.count; if (raw === '' || reduce) return;
@@ -472,6 +499,34 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
     }
   }, { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  let busy = false;
+  async function swap(url, push) {
+    if (busy) return; busy = true;
+    const main = document.querySelector('main');
+    main.style.transition = 'opacity .15s'; main.style.opacity = '.55';
+    try {
+      const res = await fetch(url, { headers: { 'x-swap': '1' } });
+      if (!res.ok) throw new Error(res.status);
+      const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      const next = doc.querySelector('main');
+      if (!next) throw new Error('no main');
+      const y = scrollY;
+      main.innerHTML = next.innerHTML;
+      main.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+      main.querySelectorAll('[data-count]').forEach(count);
+      scrollTo(0, y);
+      if (push) history.pushState({ swap: 1 }, '', url);
+    } catch (err) { location.href = url; return; }
+    finally { main.style.opacity = ''; busy = false; }
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('.seg a');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    if (a.hasAttribute('aria-current')) return;
+    swap(a.href, true);
+  });
+  addEventListener('popstate', () => swap(location.href, false));
 </script>
 </body>
 </html>
