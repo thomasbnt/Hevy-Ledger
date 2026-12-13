@@ -201,9 +201,9 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
     @media (max-width:900px) { .hero-grid { grid-template-columns:1fr; } }
     .vrow { display:flex; flex-wrap:nowrap; align-items:stretch; gap:8px; }
     .seg { display:flex; align-items:stretch; height:38px; box-sizing:border-box; width:fit-content; max-width:100%; gap:2px; padding:3px; border-radius:999px; background:color-mix(in srgb, var(--text) 7%, transparent); }
-    .seg a { display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:72px; padding:0; border-radius:999px; font-size:12px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap; transition:background .2s, color .2s; }
+    .seg a { display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:76px; padding:0; border-radius:999px; font-size:12px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap; transition:background .2s, color .2s; }
     .seg .sh { display:none; }
-    .seg { min-width:0; flex:1 1 auto; max-width:300px; }
+    .seg { min-width:0; flex:1 1 auto; max-width:320px; }
     .verdict { flex:none; white-space:nowrap; }
     .seg a:hover { color:var(--text); }
     .seg a[aria-current] { background:var(--accent); color:#fff; }
@@ -360,8 +360,8 @@ const gticks = [imin + 4, 100, (100 + imax) / 2].map((v) => Math.round(v));
       <div class="fact"><b>{st.sessions}</b><span>sessions ({nf1.format(st.perWeek)} per week)</span></div>
       <div class="fact"><b>{nf.format(st.volume)} kg</b><span>total volume ({nf.format(st.sets)} sets)</span></div>
       <div class="fact"><b>{st.sessions ? nf.format(st.avgVol) : '-'} kg</b><span>average volume per session</span></div>
-      <div class="fact"><b>{st.sinceLast} j</b><span>since the last session</span></div>
-      <div class="fact"><b>{st.longestGap} j</b><span>longest gap between 2 sessions</span></div>
+      <div class="fact"><b>{st.sinceLast} d</b><span>since the last session</span></div>
+      <div class="fact"><b>{st.longestGap} d</b><span>longest gap between 2 sessions</span></div>
       {st.prsBeaten && <div class="fact up"><b>{st.prsBeaten.length}</b><span title={st.prsBeaten.join(', ')}>1RM records beaten in the period</span></div>}
       {st.rel && <div class="fact wide"><b>{nf1.format(st.rel.ratio)} x</b><span>relative strength: best estimated bench press 1RM ({nf.format(st.rel.e1rm)} kg) divided by your weight on {fmtDay(st.rel.date)} ({nf1.format(st.rel.kg)} kg)</span></div>}
     </div>
