@@ -9,6 +9,10 @@
 
 A local [Hevy](https://www.hevyapp.com/) dashboard built with Astro: strength trend, volume, records and body weight, read from the public Hevy API.
 
+![Hevy Ledger dashboard, shown with synthetic demo data](docs/screenshot.png)
+
+_Screenshot with synthetic demo data (3 months period)._
+
 Hevy Ledger is open source (MIT), see [github.com/thomasbnt/Hevy-Ledger](https://github.com/thomasbnt/Hevy-Ledger).
 
 Everything runs on your machine. The API key is read from an environment variable only. It is never written in code, logs or the database. The dashboard only reads from Hevy: it never writes.
@@ -76,6 +80,16 @@ How it is computed:
 - Stable zone: plus or minus 2 %
 - Overall verdict: median of the changes
 - Volume: weight x reps, excluding warmups, assisted pull-ups and cardio
+
+### Demo data
+
+Preview the dashboard without a Hevy account, with fake data (fixed seed):
+
+```bash
+cd dashboard
+node demo/make_demo_db.mjs demo/demo.db
+HEVY_DB=demo/demo.db npm run dev
+```
 
 ### Scheduled sync
 
