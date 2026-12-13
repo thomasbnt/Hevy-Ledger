@@ -1,6 +1,7 @@
 {
   "name": "hevy-ledger",
   "private": true,
+  "author": "Thomas Bnt",
   "type": "module",
   "scripts": {
     "sync": "node --no-warnings --env-file=.env sync.mjs",
