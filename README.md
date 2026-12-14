@@ -13,6 +13,8 @@ A local [Hevy](https://www.hevyapp.com/) dashboard built with Astro: strength tr
 
 _Screenshot with synthetic demo data (3 months period)._
 
+> **Independent project.** Hevy Ledger is not affiliated with, operated, sponsored or endorsed by Hevy. It was imagined by a human and built with the help of AI.
+
 Everything runs on your machine. The API key is read from an environment variable only. It is never written in code, logs or the database. The dashboard only reads from Hevy: it never writes.
 
 ## Structure
