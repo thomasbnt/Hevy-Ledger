@@ -13,8 +13,6 @@ A local [Hevy](https://www.hevyapp.com/) dashboard built with Astro: strength tr
 
 _Screenshot with synthetic demo data (3 months period)._
 
-Hevy Ledger is open source (MIT), see [github.com/thomasbnt/Hevy-Ledger](https://github.com/thomasbnt/Hevy-Ledger).
-
 Everything runs on your machine. The API key is read from an environment variable only. It is never written in code, logs or the database. The dashboard only reads from Hevy: it never writes.
 
 ## Structure
@@ -32,8 +30,14 @@ Hevy-Ledger/
 ## Requirements
 
 - Node 24 or later (built-in `node:sqlite` and `--env-file`), or Docker
-- A Hevy Pro account (the public API requires it)
-- A Hevy API key (Hevy app, Settings, Developer)
+- A Hevy Pro account: personal API keys require it
+- A personal Hevy API key, see below
+
+### Get your API key
+
+1. Subscribe to Hevy Pro.
+2. Sign in with that account on <https://developers.hevy.com/api-key>.
+3. Create and copy your key. It acts as your account: never share it.
 
 Create `dashboard/.env` from the template and restrict it:
 
@@ -126,4 +130,4 @@ docker compose up -d --build
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Source: <https://github.com/thomasbnt/Hevy-Ledger>.
+MIT, see [LICENSE](LICENSE).
